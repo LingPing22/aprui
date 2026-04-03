@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ສຸກສັນວັນທີ 1 ເມສາຍ້ອນຫຼັງ 🃏</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ================= CSS ພື້ນຖານ ================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            overflow-x: hidden;
+            background-color: #0b0f19;
+            color: #fff;
+            transition: background-color 2s ease;
+        }
+
+        body.surprise-mode {
+            background: linear-gradient(-45deg, #fceabb, #f8b500, #ffc3a0, #ffafbd);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            color: #5a4b52;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ================= ຫນ້າຈໍເລີ່ມຕົ້ນ ແລະ ສາກເລົ່າເລື່ອງ ================= */
+        #start-screen {
+            position: fixed; inset: 0; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 1000;
+            background-color: #0b0f19; transition: opacity 1s ease;
+        }
+        .btn-start {
+            padding: 12px 30px; font-size: 1.1rem; font-family: inherit; font-weight: 300;
+            background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 30px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-start:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+
+        #story-screen {
+            position: fixed; inset: 0; display: none; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 900;
+            padding: 20px; text-align: center;
+        }
+        .story-text {
+            font-size: 1.3rem; line-height: 2; font-weight: 300; opacity: 0;
+            transform: translateY(20px); transition: opacity 2s ease, transform 2s ease;
+            position: absolute; width: 90%; max-width: 600px; text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .story-text.active { opacity: 1; transform: translateY(0); }
+        .story-text.fade-out { opacity: 0; transform: translateY(-20px); }
+
+        #btn-surprise {
+            display: none; padding: 15px 35px; font-size: 1.2rem; margin-top: 30px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            color: #5a4b52; border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4); font-weight: 600;
+            animation: pulseBtn 2s infinite; opacity: 0; transition: opacity 1.5s;
+        }
+        @keyframes pulseBtn {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 158, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255, 154, 158, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 158, 0); }
+        }
+
+        /* ================= ຫນ້າເຊີໄພຣ ================= */
+        #surprise-screen {
+            display: none; flex-direction: column; align-items: center;
+            padding: 50px 20px; max-width: 800px; margin: 0 auto;
+            position: relative; z-index: 10; opacity: 0; transition: opacity 2s ease;
+        }
+
+        .title-surprise {
+            font-size: 2.5rem; font-weight: 600; color: #ff6b6b;
+            text-shadow: 2px 2px 0px #fff, 4px 4px 10px rgba(255,107,107,0.3);
+            margin-bottom: 10px; text-align: center;
+        }
+        .subtitle { font-size: 1.1rem; color: #5a4b52; margin-bottom: 40px; text-align: center; }
+
+        .gift-box {
+            font-size: 5rem; cursor: pointer; transition: transform 0.3s ease;
+            animation: float 3s ease-in-out infinite; margin-bottom: 20px;
+        }
+        .gift-box:hover { transform: scale(1.1) rotate(5deg); animation: none; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px);
+            padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            width: 100%; max-width: 600px; margin-bottom: 40px; text-align: center;
+            border: 2px dashed #ff9a9e; display: none; opacity: 0; transition: opacity 1s;
+        }
+        .typed-text { font-size: 1.1rem; line-height: 1.8; color: #5a4b52; }
+        .cursor { display: inline-block; width: 2px; background-color: #ff6b6b; animation: blink 1s infinite; }
+
+        .counter-section { text-align: center; margin-bottom: 50px; width: 100%; }
+        .counter-section h2 { color: #ff6b6b; margin-bottom: 15px; font-weight: 600; font-size: 1.2rem;}
+        #timer {
+            font-size: 1.2rem; font-weight: bold; color: #ff6b6b;
+            background: rgba(255, 255, 255, 0.6); padding: 15px 30px; border-radius: 50px; 
+            display: inline-block; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.1);
+        }
+
+        .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; }
+        .photo-card {
+            background: rgba(255, 255, 255, 0.9); padding: 10px; border-radius: 10px; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05); text-align: center; 
+            transform: translateY(30px); opacity: 0; transition: 0.8s ease;
+        }
+        .photo-card.visible { opacity: 1; transform: translateY(0); }
+        .photo-card:hover { transform: translateY(-5px) scale(1.03); }
+        .photo-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; filter: contrast(90%); }
+        .photo-card p { font-size: 0.95rem; color: #5a4b52; }
+
+        #musicToggle {
+            position: fixed; top: 20px; right: 20px; z-index: 100;
+            background: rgba(255, 255, 255, 0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); 
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; 
+            justify-content: center; align-items: center; font-size: 1.2rem; transition: 0.3s;
+        }
+        body.surprise-mode #musicToggle { background: rgba(255,255,255,0.7); color: #ff6b6b; border-color: #ff9a9e; }
+
+        .particle {
+            position: fixed; pointer-events: none; z-index: -1; animation: floatUp linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ================= ກ່ອງຈົດໝາຍລັບ (Secret Envelope) ================= */
+        #secret-envelope {
+            position: fixed; bottom: 20px; left: 20px; font-size: 2.5rem;
+            cursor: pointer; z-index: 100; opacity: 0; display: none;
+            transition: all 0.3s ease; animation: bounceGently 2s infinite;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        #secret-envelope:hover { transform: scale(1.1) rotate(-5deg); filter: drop-shadow(0 6px 10px rgba(255,107,107,0.4)); }
+        
+        @keyframes bounceGently {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Modal ສໍາລັບຈົດໝາຍລັບ */
+        #letter-modal {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.5s;
+        }
+        .letter-paper {
+            background-color: #fdfaf6; color: #4a4a4a;
+            width: 90%; max-width: 400px; padding: 40px 30px 30px;
+            border-radius: 8px; position: relative;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            /* ลายเส้นของกระดาษ */
+            background-image: repeating-linear-gradient(transparent, transparent 29px, #e1d8d1 29px, #e1d8d1 30px);
+            line-height: 30px; 
+            transform: translateY(50px); 
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+            /* ✨ ส่วนที่เพิ่มเข้ามาเพื่อให้รองรับข้อความยาวๆ ✨ */
+            height: auto;         /* ขยายความสูงตามเนื้อหาที่พิมพ์อัตโนมัติ */
+            max-height: 80vh;     /* จำกัดความสูงไม่ให้ล้นทะลุขอบจอ (80% ของความสูงหน้าจอ) */
+            overflow-y: auto;     /* ถ้าข้อความยาวเกินหน้าจอ จะมีแถบเลื่อนขึ้น-ลงให้ (Scrollbar) */
+            word-wrap: break-word;/* ป้องกันไม่ให้คำยาวๆ ดันกระดาษจนทะลุด้านข้าง */
+        }
+        .letter-paper h3 { text-align: center; color: #ff6b6b; margin-bottom: 10px; font-family: 'Noto Sans Lao', sans-serif;}
+        .letter-paper p { font-size: 1.05rem; }
+        .close-letter-btn {
+            position: absolute; top: 10px; right: 15px; font-size: 1.5rem;
+            cursor: pointer; color: #ff6b6b; transition: 0.3s;
+        }
+        .close-letter-btn:hover { color: #d63031; transform: scale(1.2); }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="ทิ้งแต่เก็บ.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="musicToggle">🎵</button>
+
+    <div id="start-screen">
+        <button id="btn-start" class="btn-start">ແຕະໜ້າຈໍເພື່ອອ່ານຄວາມໃນໃຈ...</button>
+    </div>
+
+    <div id="story-screen">
+        <div class="story-text" id="t1">ມື້ນີ້ວັນທີ 1 ເມສາ... ວັນແຫ່ງການຕົວະເນາະ</div>
+        <div class="story-text" id="t2">ຄົນອື່ນອາດຈະໃຊ້ວິທີນີ້ເພື່ອຢອກກັນຫຼິ້ນ...</div>
+        <div class="story-text" id="t3">ແຕ່ສຳລັບຂ້ອຍ... ມັນເປັນຂໍ້ອ້າງດຽວທີ່ເຮັດໃຫ້ກ້າພິມບາງຢ່າງອອກໄປ</div>
+        <div class="story-text" id="t4">ຖ້າເຈົ້າອ່ານແລ້ວບໍ່ໂອເຄ... ກໍແຄ່ຄິດວ່າມັນເປັນເລື່ອງຕະຫຼົກຂອງມື້ນີ້ກໍພໍເດີ້ 😅</div>
+        <div class="story-text" id="t5">ພ້ອມທີ່ຈະອ່ານ "ເລື່ອງຕົວະ" ຂອງຂ້ອຍແລ້ວບໍ່?</div>
+        <button id="btn-surprise">ເປີດອ່ານເລີຍ 🃏</button>
+    </div>
+
+    <div id="surprise-screen">
+        <h1 class="title-surprise">Happy April Fool's Day! ຍ້ອນຫຼັງນ່ະ 🤡</h1>
+        <p class="subtitle">ມື້ທີ່ຄົນມັກເອົາຄວາມຈິງ... ມາເວົ້າເປັນເລື່ອງຕະຫຼົກ</p>
+
+        <div class="gift-box" id="giftBox">🎁</div>
+
+        <div class="message-box" id="messageBox">
+            <span id="typedText" class="typed-text"></span><span class="cursor">&nbsp;</span>
+        </div>
+
+        <section class="counter-section">
+            <h2>ເວລາທີ່ແອບມັກເຈົ້າ (ແຕ່ບໍ່ກ້າບອກ)...</h2>
+            <div id="timer">0 ມື້ 0 ຊົ່ວໂມງ 0 ນາທີ 0 ວິນາທີ</div>
+        </section>
+
+        <section class="gallery">
+            <div class="photo-card fade-in">
+                <img src="Ui1.gif" alt="Memory 1" loading="lazy">
+                <p>ຫນ້າບູດ ຄຶ ຜັກກູດ ເເທ້ 🤡</p>
+            </div>
+            <div class="photo-card fade-in">
+                <img src="Ui.gif" alt="Memory 2" loading="lazy">
+                <p>ມື້ນີ້ວັນຕົວະ ແຕ່ຮອຍຍິ້ມນີ້ຂອງແທ້ 💖</p>
+            </div>
+            <div class="photo-card fade-in">
+                <img src="lastui.gif" alt="Memory 3" loading="lazy">
+                <p>ຫລົງ ຮອຍຍີ້ມລູກສາວໃຜນໍ້ 👀</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="secret-envelope">💌</div>
+
+    <div id="letter-modal">
+        <div class="letter-paper" id="letter-paper">
+            <span class="close-letter-btn" id="close-letter">✖</span>
+            <h3>ຄວາມຈິງໃນວັນ April Fool ຍ້ອນຫຼັງ 🤍</h3>
+            <p>
+                ທີ່ຈິງແລ້ວ... ເລື່ອງຕອນນັ້ນ ຕອນທີ່ຂ້ອຍເລືອກທິ່ຈະອອກໄປຈາກເຈົ້າ, ໃນຕອນນັ້ນເຈົ້າສິຄິດວ່າມັນໄຮ້ສະສາລະເເຕ່ຄວາມຈິງເເລ້ວ....... ຄຶ່ຂ້ອຍບໍ່ມັກໂຕເອງເລີຍທີ່ເຮັດໂຕບໍ່ດີໃສ່ເຈົ້າເເບບນັ້ນ ເເຮງຮູ້ສຶກຫຼາຍສຳໃດ , ມັນເເຮງບໍ່ດີຕໍ່ເຈົ້າ" 🥲<br><br>
+                ຂ້ອຍເລີຍຄິດວ່າການທີ່ຖອຍອອກມາເເເລ້ວບໍ່ຮູ້ສືກຫຍັງເລິຍມັນນ່າຈະ ເຊບເຮົາທັ້ງ2ຄົນ ອີກຢ່າງຂ້ອຍຢ້ານທີ່ຈະເສຍເຈົ້າໄປເເຕ່ຄວາມຈິງ... ມັນມິຄວາມເປັນຫ່ວງໃນໂຕເຈົ້າຫຼາຍໆຢ່າງບໍ່ວ່າຈະ ເລື່ອງສຸຂະພາບບໍ , ເລື່ອງການໃຊ້ຊິວິດ ອາຫານການກີນ<br><br>
+                ມັນເລີຍເຮັດໃຫ້ຂ້ອຍຮູ້ເລີຍວ່າຂ້ອຍບໍ່ມັກລູກສາວຄົນນີ້ຈາກໃຜນອກເລີຍ , ຕອນທຳອິດ ຮອດຕອນນີ້ຂ້ອຍຍັງຮູ້ສືກດີກັບລູກສາວຄົນນີ້ບໍ່ລົດລົງ ເເລ້ວມັນເພີ່ມຂື້ນເລື່ອຍໆຢູ່<br><br>
+                ສະນັ້ນເເລ້ວ , (ຈຸດປະສົງຂ້ອຍມື້ນີ້ທີ່ເຮັດໃຫ້ເຈົ້າ ເເຄ່ຢາກໃຫ້ເຈົ້າຮັບຮູ້ໄວ້ຊື່ ຂ້ອຍບໍ່ຢາກໄດ້ຄຳຕອບຫຍັງເລີຍ , ເເລະມັນສິເສຍດາຍກວ່ານີ້ຖ້າຂ້ອຍບໍ່ໄດ້ບອກທຸກສີ່ງທຸກຢ່າງທີ່ຂ້ອບເກັບມາ 3 ປິ ໃຫ້ເຈົ້າຮັບຮູ້ ອີກຢ່າງກໍເປັນປີສຸດທ້າຍເເລ້ວທີ່ຈະເຫັນເຈົ້າ) .ຂ້ອຍຍັງຄົງເບິ່ງທຸກການເຕີບໂຕຂອງເຈົ້າເດີ່ ອຸງໆ 🦭<br><br>
+                Happy birthday ຍ້ອນຫຼັງ drrrrrrr ເເລະ april fool day ຍ້ອນຫຼັງນະ ສົ່ງໃຫ້ຊ້າບໍ່ວ່າກັນນ່ະ
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        let isPlaying = false;
+
+        musicToggle.addEventListener('click', () => {
+            if (isPlaying) { bgMusic.pause(); musicToggle.innerHTML = "🔇"; } 
+            else { bgMusic.play(); musicToggle.innerHTML = "🎵"; }
+            isPlaying = !isPlaying;
+        });
+
+        const startBtn = document.getElementById('btn-start');
+        const startScreen = document.getElementById('start-screen');
+        const storyScreen = document.getElementById('story-screen');
+        const btnSurprise = document.getElementById('btn-surprise');
+
+        const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        startBtn.addEventListener('click', async () => {
+            bgMusic.volume = 0.3;
+            bgMusic.play().catch(e => console.log("User must interact first to play audio."));
+            isPlaying = true;
+
+            startScreen.style.opacity = '0';
+            await wait(1000);
+            startScreen.style.display = 'none';
+            storyScreen.style.display = 'flex';
+
+            const texts = [
+                document.getElementById('t1'), document.getElementById('t2'),
+                document.getElementById('t3'), document.getElementById('t4'),
+                document.getElementById('t5')
+            ];
+
+            for (let i = 0; i < texts.length; i++) {
+                texts[i].classList.add('active'); 
+                await wait(4000); 
+                if (i < texts.length - 1) {
+                    texts[i].classList.replace('active', 'fade-out'); 
+                    await wait(1000); 
+                }
+            }
+
+            btnSurprise.style.display = 'inline-block';
+            setTimeout(() => { btnSurprise.style.opacity = '1'; }, 100);
+        });
+
+        const surpriseScreen = document.getElementById('surprise-screen');
+        const secretEnvelope = document.getElementById('secret-envelope');
+        
+        btnSurprise.addEventListener('click', async () => {
+            storyScreen.style.opacity = '0';
+            document.body.classList.add('surprise-mode'); 
+            bgMusic.volume = 0.6; 
+            
+            await wait(1500);
+            storyScreen.style.display = 'none';
+            surpriseScreen.style.display = 'flex';
+            
+            setTimeout(() => { 
+                surpriseScreen.style.opacity = '1'; 
+                setTimeout(() => {
+                    secretEnvelope.style.display = 'block';
+                    setTimeout(() => { secretEnvelope.style.opacity = '1'; }, 50);
+                }, 3000);
+            }, 100);
+            createParticles(); 
+        });
+
+        const giftBox = document.getElementById('giftBox');
+        const messageBox = document.getElementById('messageBox');
+        let isTyping = false;
+
+        // ຂໍ້ຄວາມທີ່ປ່ຽນໃໝ່ໃຫ້ເຂົ້າກັບ April Fool
+        const secretMessage = "ທີ່ຜ່ານມາ... ເຫັນເຈົ້າເສົ້າແລ້ວຂ້ອຍໂຄດດີໃຈເລີຍ. ຍິ່ງເຫັນເຈົ້າມີຄວາມສຸກ ຂ້ອຍແຮ່ງຊັງ! ຖ້າໄດ້ເປັນແຟນກັນ ຂ້ອຍສິບໍ່ດູແລເຈົ້າເລີຍ ສິປ່ອຍໃຫ້ໄຫ້ທຸກມື້ເລີຍຄອຍເບິ່ງ! ບອກເລີຍວ່າທີ່ຜ່ານມາບໍ່ເຄີຍມັກເຈົ້າຈັກໜ້ອຍ! 🤡 (ອ່ານຈົບແລ້ວແມ່ນບໍ່? ... Happy April Fool's Day ເດີ້! ຂໍ້ຄວາມຂ້າງເທິງນັ້ນ 'ຕົວະ' ໝົດທຸກຢ່າງເລີຍ 🤍 ຄວາມຈິງຄືກົງກັນຂ້າມໝົດທຸກຢ່າງນະ ຮູ້ໄວ້ແນ່)"
+        const typedTextElement = document.getElementById('typedText');
+        let typeIndex = 0;
+
+        giftBox.addEventListener('click', () => {
+            if (!isTyping) {
+                isTyping = true;
+                giftBox.innerHTML = "🃏✨"; 
+                giftBox.style.animation = "none";
+                messageBox.style.display = "block";
+                setTimeout(() => { messageBox.style.opacity = "1"; }, 100);
+                setTimeout(typeWriter, 500);
+            }
+        });
+
+        function typeWriter() {
+            if (typeIndex < secretMessage.length) {
+                typedTextElement.innerHTML += secretMessage.charAt(typeIndex);
+                typeIndex++;
+                let speed = Math.random() * 50 + 40;
+                if(secretMessage.charAt(typeIndex-1) === '.' || secretMessage.charAt(typeIndex-1) === '?') speed = 500;
+                setTimeout(typeWriter, speed);
+            }
+        }
+
+        const startDate = new Date(2023, 5, 15).getTime(); // ສາມາດປ່ຽນວັນທີທີ່ເລີ່ມມັກໄດ້ບ່ອນນີ້
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = now - startDate;
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            document.getElementById('timer').innerHTML = `${days} ມື້ ${hours} ຊົ່ວໂມງ ${minutes} ນາທີ ${seconds} ວິນາທີ`;
+        }, 1000);
+
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = { threshold: 0.2 }; 
+        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            });
+        }, appearOptions);
+        faders.forEach(fader => { appearOnScroll.observe(fader); });
+
+        function createParticles() {
+            const symbols = ['🃏', '🤡', '🤍', '👀'];
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDuration = Math.random() * 5 + 5 + 's';
+                particle.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+                document.body.appendChild(particle);
+                setTimeout(() => { particle.remove(); }, 10000);
+            }, 400);
+        }
+
+        /* ================= ລະບົບເປີດ-ປິດ ຈົດໝາຍລັບ ================= */
+        const letterModal = document.getElementById('letter-modal');
+        const closeLetterBtn = document.getElementById('close-letter');
+        const letterPaper = document.getElementById('letter-paper');
+
+        secretEnvelope.addEventListener('click', () => {
+            letterModal.style.display = 'flex';
+            setTimeout(() => {
+                letterModal.style.opacity = '1';
+                letterPaper.style.transform = 'translateY(0)'; // ເດັ້ງກະດາດຂຶ້ນມາ
+            }, 10);
+        });
+
+        closeLetterBtn.addEventListener('click', () => {
+            letterModal.style.opacity = '0';
+            letterPaper.style.transform = 'translateY(50px)';
+            setTimeout(() => {
+                letterModal.style.display = 'none';
+            }, 500);
+        });
+    </script>
+</body>
+</html>
